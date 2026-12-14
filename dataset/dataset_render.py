@@ -22,7 +22,7 @@ def load_data(
         text_cond=text_cond,
     )
     loader = DataLoader(
-        dataset, batch_size=batch_size, shuffle=False, num_workers=1, drop_last=True, pin_memory=True
+        dataset, batch_size=batch_size, shuffle=False, num_workers=0, drop_last=True, pin_memory=True
     )
     while True:
         yield from loader

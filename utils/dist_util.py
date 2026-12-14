@@ -26,7 +26,13 @@ def setup_dist():
     comm = MPI.COMM_WORLD
     backend = "gloo" if not th.cuda.is_available() else "nccl"
 
-    if backend == "gloo":
+    # if backend == "gloo":
+    #     hostname = "localhost"
+    # else:
+    #     hostname = socket.gethostbyname(socket.getfqdn())
+    if os.environ.get("MASTER_ADDR"):
+        hostname = os.environ["MASTER_ADDR"]
+    elif backend == "gloo":
         hostname = "localhost"
     else:
         hostname = socket.gethostbyname(socket.getfqdn())

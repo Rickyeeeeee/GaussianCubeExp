@@ -87,6 +87,41 @@ Available model names:
 - `shapenet_car`: Unconditional car generation model
 - `shapenet_chair`: Unconditional chair generation model
 
+### CLIP nearest neighbors for generated objects
+
+After generating a set of objects, compare their existing renders with:
+
+```bash
+CUDA_VISIBLE_DEVICES=2 python scripts/clip_nearest_neighbors.py \
+  --input-dir output/gaussiancube_chair_100_seed0 \
+  --output-dir output/gaussiancube_chair_100_seed0/clip_nn \
+  --view-step 5 --batch-size 16 --device cuda --top-k 5 --top-pairs 20
+```
+
+This standalone analysis requires `transformers` (API target: 4.36.2), PyTorch,
+NumPy, Pillow, tqdm, and matplotlib. It does not initialize MPI or load the
+Gaussian renderer. Choose an available GPU; use `--device cpu` to run on CPU.
+The default encoder is `openai/clip-vit-large-patch14`; missing model or processor
+files are downloaded through the Hugging Face cache.
+
+The script validates 12 evenly spaced views per object (camera IDs 00, 05, ..., 55),
+normalizes each CLIP image embedding, averages the views, and normalizes the
+object embedding. It ranks other objects by cosine distance, excluding self
+matches. Smaller distances indicate greater similarity. It also reports the
+average distance between matching camera views as a secondary score.
+
+Open `clip_nn/report.html` to inspect the 20 closest unique pairs across all
+selected views. Results include five neighbors per object in
+`nearest_neighbors.csv`, all ranked unique pairs in `closest_pairs.csv`, distance
+histograms, embedding and distance arrays, and `summary.json` with settings and
+input hashes. Keep `report.html` alongside its PNG plots and `thumbnails/` folder.
+The output directory must be new or empty; reruns never overwrite artifacts.
+
+These scores describe similarity within the generated set. CLIP similarity
+alone does not establish geometric duplication or training-set memorization;
+inspect candidate pairs visually and compare equal-size sets with the same
+encoder and camera selection when comparing experiments.
+
 ### Mesh Conversion
 
 For the generated results, we provide a script to convert the generated GaussianCube to mesh following [LGM](https://github.com/3DTopia/LGM). First, install additional dependencies:
